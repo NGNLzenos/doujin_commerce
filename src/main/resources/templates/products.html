@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>商品列表</title>
+  </head>
+  <body>
+    <h1>商品列表</h1>
+
+    <table border="1">
+      <thead>
+        <tr>
+          <th>編號</th>
+          <th>商品名稱</th>
+          <th>狀態</th>
+          <th>發售日</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="product : ${products}">
+          <td th:text="${product.productId}"></td>
+          <td th:text="${product.productName}"></td>
+          <td th:text="${product.status}"></td>
+          <td th:text="${product.releaseDate}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>
