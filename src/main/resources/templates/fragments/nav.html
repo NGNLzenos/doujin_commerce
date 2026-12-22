@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <nav th:fragment="nav">
+      <a th:href="@{/products}">商品</a> ｜
+      <a th:href="@{/pages/inventories}">庫存</a> ｜
+      <a th:href="@{/pages/orders}">訂單</a> ｜
+      <a th:href="@{/pages/shipments}">物流</a>
+    </nav>
+  </body>
+</html>

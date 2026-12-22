@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>庫存列表</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #888;
+        padding: 6px 12px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>庫存列表</h1>
+    <nav>
+      <a th:href="@{/view/inventories}">庫存</a>
+      <a th:href="@{/view/orders}">訂單</a>
+      <a th:href="@{/view/shipments}">物流</a>
+    </nav>
+    <p th:if="${#lists.isEmpty(inventories)}">
+      目前沒有資料，可以先用 Postman 新增一筆。
+    </p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(inventories)}">
+      <table>
+        <thead>
+          <tr>
+            <th>編號</th>
+            <th>商品規格 ID</th>
+            <th>地點 ID</th>
+            <th>庫存數量</th>
+            <th>預留數量</th>
+            <th>更新時間</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="x : ${inventories}">
+            <td th:text="${x.inventoryId}"></td>
+            <td th:text="${x.variantId}"></td>
+            <td th:text="${x.locationId}"></td>
+            <td th:text="${x.quantity}"></td>
+            <td th:text="${x.reservedQuantity}"></td>
+            <td
+              th:text="${#temporals.format(x.updatedAt, 'yyyy-MM-dd HH:mm')}"
+            ></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

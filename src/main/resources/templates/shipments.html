@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>物流列表</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #888;
+        padding: 6px 12px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>物流列表</h1>
+    <nav>
+      <a th:href="@{/view/inventories}">庫存</a>
+      <a th:href="@{/view/orders}">訂單</a>
+      <a th:href="@{/view/shipments}">物流</a>
+    </nav>
+    <p th:if="${#lists.isEmpty(shipments)}">
+      目前沒有資料，可以先用 Postman 新增一筆。
+    </p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(shipments)}">
+      <table>
+        <thead>
+          <tr>
+            <th>編號</th>
+            <th>物流單號</th>
+            <th>起點 ID</th>
+            <th>終點 ID</th>
+            <th>物流公司</th>
+            <th>追蹤碼</th>
+            <th>狀態</th>
+            <th>運費</th>
+            <th>關稅</th>
+            <th>其他費用</th>
+            <th>幣別</th>
+            <th>出貨時間</th>
+            <th>到達時間</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="x : ${shipments}">
+            <td th:text="${x.shipmentId}"></td>
+            <td th:text="${x.shipmentNumber}"></td>
+            <td th:text="${x.originLocationId}"></td>
+            <td th:text="${x.destinationLocationId}"></td>
+            <td th:text="${x.carrierName}"></td>
+            <td th:text="${x.trackingNumber}"></td>
+            <td th:text="${x.status}"></td>
+            <td th:text="${x.shippingCost}"></td>
+            <td th:text="${x.customsDuty}"></td>
+            <td th:text="${x.otherFee}"></td>
+            <td th:text="${x.currency}"></td>
+            <td
+              th:text="${#temporals.format(x.shippedAt, 'yyyy-MM-dd HH:mm')}"
+            ></td>
+            <td
+              th:text="${#temporals.format(x.arrivedAt, 'yyyy-MM-dd HH:mm')}"
+            ></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

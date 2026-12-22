@@ -20,4 +20,8 @@ public class ProductController {
         model.addAttribute("products", productService.findAll());
         return "products";
     }
+      @GetMapping("/")        // 新增這段
+    public String home() {
+        return "redirect:/products";
+    }
 }
