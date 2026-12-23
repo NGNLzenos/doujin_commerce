@@ -4,7 +4,60 @@
 
 本專案以實際同人商品代理與販售流程為背景，將商品從中國生產、日本活動販售、台灣庫存與展場販售，到線上訂單與物流紀錄整合至關聯式資料庫中。
 
-目前階段完成 MySQL Database Design，後續將開發 Backend API 與管理系統介面。
+跨境多倉、多通路的同人周邊進銷存與物流後台系統。目前已完成資料庫設計、基本後台頁面、REST API、管理員登入與 Docker 啟動。
+
+## 技術棧
+
+- Java 21、Spring Boot 4.1
+- Spring Security、Spring Data JPA、Thymeleaf
+- MySQL（Docker 使用 8.4）
+- Docker Compose
+
+## 快速啟動（Docker）
+
+需要先安裝並開啟 Docker Desktop。以下指令為 PowerShell。
+
+```powershell
+Copy-Item .env.example .env
+# 編輯 .env，把 change_me 換成自訂的資料庫密碼（只用英文和數字）
+docker compose up --build
+```
+
+開啟 <http://localhost:8080>。
+
+| Demo 帳號 | Demo 密碼  |
+| --------- | ---------- |
+| `owner`   | `demo1234` |
+
+此帳號僅供本機展示，請勿用於正式環境。
+
+資料庫只在第一次啟動時匯入。`docker compose down -v` 會刪除容器資料庫，下次啟動重新匯入。
+
+## 本機開發啟動
+
+1. 在 MySQL 建立 `doujin_commerce_db` 並匯入 `backup/doujin_commerce_full_backup.sql`
+2. 建立 `src/main/resources/application-local.properties`（不會進 Git）：
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/doujin_commerce_db
+spring.datasource.username=你的帳號
+spring.datasource.password=你的密碼
+```
+
+3. 執行 `.\mvnw.cmd spring-boot:run`
+
+## 目前功能
+
+- 管理員表單登入與登出（BCrypt）
+- 商品、庫存、訂單、物流列表頁
+- 庫存、訂單、物流的 CRUD REST API（`/api/inventories`、`/api/orders`、`/api/shipments`，使用 HTTP Basic）
+
+## 後續規劃（階段三）
+
+- 以 5 張 RBAC 資料表實作角色權限（目前登入者一律為 ADMIN）
+- 下單交易與防超賣
+- 跨倉物流調撥
+- 營運報表
 
 ---
 

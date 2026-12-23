@@ -700,3 +700,4 @@ UNLOCK TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-10-05 16:53:18
+UPDATE admins SET password_hash='$2y$10$wvSAtEPmB/v08nGtoYXxDuJXS2VGOVDzbsBwgqULuLs7NDasD5LsW' WHERE username='owner';
