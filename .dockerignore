@@ -1,0 +1,5 @@
+.git
+target
+.env
+backup
+src/main/resources/application-local.properties
