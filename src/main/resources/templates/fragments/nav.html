@@ -6,6 +6,9 @@
       <a th:href="@{/inventories}">庫存</a>
       <a th:href="@{/orders}">訂單</a>
       <a th:href="@{/shipments}">物流</a>
+      <form th:action="@{/logout}" method="post" style="display: inline">
+        <button type="submit">登出</button>
+      </form>
     </nav>
   </body>
 </html>
