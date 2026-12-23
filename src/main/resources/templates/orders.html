@@ -25,11 +25,7 @@
   </head>
   <body>
     <h1>銷售訂單列表</h1>
-    <nav>
-      <a th:href="@{/view/inventories}">庫存</a>
-      <a th:href="@{/view/orders}">訂單</a>
-      <a th:href="@{/view/shipments}">物流</a>
-    </nav>
+    <nav th:replace="~{fragments/nav :: nav}"></nav>
     <p th:if="${#lists.isEmpty(orders)}">
       目前沒有資料，可以先用 Postman 新增一筆。
     </p>
