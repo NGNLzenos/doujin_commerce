@@ -1,5 +1,6 @@
 package com.zenos.doujin_commerce.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ public class ProductController {
         this.productService = productService;
     }
 
+    @PreAuthorize("hasAuthority('PRODUCT_VIEW')")
     @GetMapping("/products")
     public String list(Model model) {
         model.addAttribute("products", productService.findAll());

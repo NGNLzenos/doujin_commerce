@@ -22,9 +22,12 @@ public class AdminUserDetailsService implements UserDetailsService {
         Admin admin = adminRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Admin not found"));
 
+                String[] permissions = adminRepository.findPermissionCodes(admin.getAdminId())
+                .toArray(String[]::new);
+
         return User.withUsername(admin.getUsername())
                 .password(admin.getPasswordHash())
-                .roles("ADMIN")
+                .authorities(permissions)
                 .disabled(!"ACTIVE".equals(admin.getStatus()))
                 .build();
     }

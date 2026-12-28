@@ -2,10 +2,16 @@
 <html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
   <body>
     <nav th:fragment="nav">
-      <a th:href="@{/products}">商品</a>
-      <a th:href="@{/inventories}">庫存</a>
-      <a th:href="@{/orders}">訂單</a>
-      <a th:href="@{/shipments}">物流</a>
+      <a th:if="${perms.contains('PRODUCT_VIEW')}" th:href="@{/products}"
+        >商品</a
+      >
+      <a th:if="${perms.contains('INVENTORY_VIEW')}" th:href="@{/inventories}"
+        >庫存</a
+      >
+      <a th:if="${perms.contains('ORDER_VIEW')}" th:href="@{/orders}">訂單</a>
+      <a th:if="${perms.contains('SHIPMENT_VIEW')}" th:href="@{/shipments}"
+        >物流</a
+      >
       <form th:action="@{/logout}" method="post" style="display: inline">
         <button type="submit">登出</button>
       </form>

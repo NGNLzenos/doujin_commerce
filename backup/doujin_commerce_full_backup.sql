@@ -701,3 +701,4 @@ UNLOCK TABLES;
 
 -- Dump completed on 2026-10-05 16:53:18
 UPDATE admins SET password_hash='$2y$10$wvSAtEPmB/v08nGtoYXxDuJXS2VGOVDzbsBwgqULuLs7NDasD5LsW' WHERE username='owner';
+UPDATE admins SET password_hash='$2y$10$wvSAtEPmB/v08nGtoYXxDuJXS2VGOVDzbsBwgqULuLs7NDasD5LsW' WHERE username='event_staff';
