@@ -2,7 +2,6 @@ package com.zenos.doujin_commerce.controller;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.zenos.doujin_commerce.dto.CreateOrderRequest;
-import com.zenos.doujin_commerce.dto.SalesOrderRequest;
 import com.zenos.doujin_commerce.dto.SalesOrderResponse;
 import jakarta.validation.Valid;
 import com.zenos.doujin_commerce.service.OrderPlacementService;
@@ -44,19 +43,5 @@ public class SalesOrderController {
     @ResponseStatus(HttpStatus.CREATED)
     public SalesOrderResponse create(@Valid @RequestBody CreateOrderRequest request) {
         return SalesOrderResponse.from(placementService.place(request));
-    }
-
-    @PreAuthorize("hasAuthority('ORDER_EDIT')")
-    @PutMapping("/{id}")
-    public SalesOrderResponse update(@PathVariable("id") Long id,
-                                     @Valid @RequestBody SalesOrderRequest request) {
-        return SalesOrderResponse.from(service.update(id, request.toEntity()));
-    }
-
-    @PreAuthorize("hasAuthority('ORDER_EDIT')")
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable("id") Long id) {
-        service.delete(id);
     }
 }

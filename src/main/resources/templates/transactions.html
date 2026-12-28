@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>庫存異動流水帳</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #888;
+        padding: 6px 12px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>庫存異動流水帳</h1>
+    <nav th:replace="~{fragments/nav :: nav}"></nav>
+
+    <p th:if="${#lists.isEmpty(transactions)}">目前沒有異動紀錄。</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(transactions)}">
+      <table>
+        <thead>
+          <tr>
+            <th>編號</th>
+            <th>時間</th>
+            <th>SKU</th>
+            <th>倉庫</th>
+            <th>類型</th>
+            <th>數量變化</th>
+            <th>來源</th>
+            <th>備註</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="t : ${transactions}">
+            <td th:text="${t.transactionId}"></td>
+            <td
+              th:text="${#temporals.format(t.createdAt, 'yyyy-MM-dd HH:mm')}"
+            ></td>
+            <td th:text="${skuMap.get(t.variantId)}"></td>
+            <td th:text="${locationMap.get(t.locationId)}"></td>
+            <td th:text="${t.transactionType}"></td>
+            <td th:text="${t.quantityChange}"></td>
+            <td th:text="|${t.referenceType} #${t.referenceId}|"></td>
+            <td th:text="${t.note}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
