@@ -1,9 +1,11 @@
 package com.zenos.doujin_commerce.controller;
 
 import org.springframework.security.access.prepost.PreAuthorize;
+import com.zenos.doujin_commerce.dto.CreateOrderRequest;
 import com.zenos.doujin_commerce.dto.SalesOrderRequest;
 import com.zenos.doujin_commerce.dto.SalesOrderResponse;
 import jakarta.validation.Valid;
+import com.zenos.doujin_commerce.service.OrderPlacementService;
 import com.zenos.doujin_commerce.service.SalesOrderService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -15,9 +17,12 @@ import java.util.List;
 public class SalesOrderController {
 
     private final SalesOrderService service;
+    private final OrderPlacementService placementService;
 
-    public SalesOrderController(SalesOrderService service) {
+    public SalesOrderController(SalesOrderService service,
+                                OrderPlacementService placementService) {
         this.service = service;
+        this.placementService = placementService;
     }
 
     @PreAuthorize("hasAuthority('ORDER_VIEW')")
@@ -37,8 +42,8 @@ public class SalesOrderController {
     @PreAuthorize("hasAuthority('ORDER_CREATE')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SalesOrderResponse create(@Valid @RequestBody SalesOrderRequest request) {
-        return SalesOrderResponse.from(service.create(request.toEntity()));
+    public SalesOrderResponse create(@Valid @RequestBody CreateOrderRequest request) {
+        return SalesOrderResponse.from(placementService.place(request));
     }
 
     @PreAuthorize("hasAuthority('ORDER_EDIT')")
