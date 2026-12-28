@@ -1,6 +1,9 @@
 package com.zenos.doujin_commerce.controller;
 
 import org.springframework.security.access.prepost.PreAuthorize;
+import com.zenos.doujin_commerce.dto.InventoryRequest; 
+import com.zenos.doujin_commerce.dto.InventoryResponse;  
+import jakarta.validation.Valid;  
 import com.zenos.doujin_commerce.entity.Inventory;
 import com.zenos.doujin_commerce.service.InventoryService;
 import org.springframework.http.HttpStatus;
@@ -20,27 +23,30 @@ public class InventoryController {
 
     @PreAuthorize("hasAuthority('INVENTORY_VIEW')")       
     @GetMapping
-    public List<Inventory> findAll() {
-        return service.findAll();
+      public List<InventoryResponse> findAll() {
+        return service.findAll().stream()
+                .map(InventoryResponse::from)
+                .toList();
     }
  
     @PreAuthorize("hasAuthority('INVENTORY_VIEW')")
     @GetMapping("/{id}")
-    public Inventory findById(@PathVariable("id") Long id) {
-        return service.findById(id);
+    public InventoryResponse findById(@PathVariable("id") Long id) {
+        return InventoryResponse.from(service.findById(id));
     }
   
     @PreAuthorize("hasAuthority('INVENTORY_ADJUST')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Inventory create(@RequestBody Inventory inventory) {
-        return service.create(inventory);
+    public InventoryResponse create(@Valid @RequestBody InventoryRequest request) {
+        return InventoryResponse.from(service.create(request.toEntity()));
     }
+
 
     @PreAuthorize("hasAuthority('INVENTORY_ADJUST')")
     @PutMapping("/{id}")
-    public Inventory update(@PathVariable("id") Long id, @RequestBody Inventory inventory) {
-        return service.update(id, inventory);
+    public InventoryResponse update(@PathVariable("id") Long id, @Valid @RequestBody InventoryRequest request) {
+        return InventoryResponse.from(service.update(id, request.toEntity()));
     }
 
     @PreAuthorize("hasAuthority('INVENTORY_ADJUST')")

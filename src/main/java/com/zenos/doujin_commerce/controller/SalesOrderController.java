@@ -1,7 +1,9 @@
 package com.zenos.doujin_commerce.controller;
 
 import org.springframework.security.access.prepost.PreAuthorize;
-import com.zenos.doujin_commerce.entity.SalesOrder;
+import com.zenos.doujin_commerce.dto.SalesOrderRequest;
+import com.zenos.doujin_commerce.dto.SalesOrderResponse;
+import jakarta.validation.Valid;
 import com.zenos.doujin_commerce.service.SalesOrderService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -20,26 +22,30 @@ public class SalesOrderController {
 
     @PreAuthorize("hasAuthority('ORDER_VIEW')")
     @GetMapping
-    public List<SalesOrder> findAll() {
-        return service.findAll();
+    public List<SalesOrderResponse> findAll() {
+        return service.findAll().stream()
+                .map(SalesOrderResponse::from)
+                .toList();
     }
 
     @PreAuthorize("hasAuthority('ORDER_VIEW')")
     @GetMapping("/{id}")
-    public SalesOrder findById(@PathVariable("id") Long id) {
-        return service.findById(id);
+    public SalesOrderResponse findById(@PathVariable("id") Long id) {
+        return SalesOrderResponse.from(service.findById(id));
     }
 
-    @PreAuthorize("hasAuthority('ORDER_CREATE')")@PostMapping
+    @PreAuthorize("hasAuthority('ORDER_CREATE')")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SalesOrder create(@RequestBody SalesOrder salesOrder) {
-        return service.create(salesOrder);
+    public SalesOrderResponse create(@Valid @RequestBody SalesOrderRequest request) {
+        return SalesOrderResponse.from(service.create(request.toEntity()));
     }
 
     @PreAuthorize("hasAuthority('ORDER_EDIT')")
     @PutMapping("/{id}")
-    public SalesOrder update(@PathVariable("id") Long id, @RequestBody SalesOrder salesOrder) {
-        return service.update(id, salesOrder);
+    public SalesOrderResponse update(@PathVariable("id") Long id,
+                                     @Valid @RequestBody SalesOrderRequest request) {
+        return SalesOrderResponse.from(service.update(id, request.toEntity()));
     }
 
     @PreAuthorize("hasAuthority('ORDER_EDIT')")

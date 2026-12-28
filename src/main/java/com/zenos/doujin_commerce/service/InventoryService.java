@@ -1,6 +1,6 @@
 package com.zenos.doujin_commerce.service;
 
-import com.zenos.doujin_commerce.entity.Inventory;
+import com.zenos.doujin_commerce.entity.Inventory;      
 import com.zenos.doujin_commerce.repository.InventoryRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -28,17 +28,26 @@ public class InventoryService {
     }
 
     public Inventory create(Inventory inventory) {
+         checkReserved(inventory);  
         inventory.setInventoryId(null);
         return repository.save(inventory);
     }
 
     public Inventory update(Long id, Inventory inventory) {
         findById(id);
+           checkReserved(inventory);        
         inventory.setInventoryId(id);
         return repository.save(inventory);
     }
 
+    private void checkReserved(Inventory inventory) {
+    if (inventory.getReservedQuantity() > inventory.getQuantity()) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "庫存不足：保留量不可超過現有數量");
+    }
+}
     public void delete(Long id) {
+        
         repository.delete(findById(id));
     }
 }
