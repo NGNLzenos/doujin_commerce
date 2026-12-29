@@ -21,14 +21,74 @@
         padding: 6px 12px;
         white-space: nowrap;
       }
+      .filters,
+      .pager {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 16px 0;
+      }
     </style>
   </head>
-  <body>
+  <body
+    th:with="fLocation=${param.locationId != null ? param.locationId[0] : ''},
+             fChannel=${param.channelId != null ? param.channelId[0] : ''},
+             fStatus=${param.status != null ? param.status[0] : ''},
+             fFrom=${param.fromDate != null ? param.fromDate[0] : ''},
+             fTo=${param.toDate != null ? param.toDate[0] : ''}"
+  >
     <h1>銷售訂單列表</h1>
     <nav th:replace="~{fragments/nav :: nav}"></nav>
-    <p th:if="${#lists.isEmpty(orders)}">
-      目前沒有資料，可以先用 Postman 新增一筆。
-    </p>
+
+    <!-- 篩選表單 -->
+    <form class="filters" th:action="@{/orders}" method="get">
+      <label
+        >倉庫／地點
+        <select name="locationId">
+          <option value="">全部</option>
+          <option
+            th:each="l : ${locations}"
+            th:value="${l.locationId}"
+            th:text="${l.locationName}"
+            th:selected="${fLocation == l.locationId.toString()}"
+          ></option>
+        </select>
+      </label>
+      <label
+        >通路
+        <select name="channelId">
+          <option value="">全部</option>
+          <option
+            th:each="c : ${channels}"
+            th:value="${c.channelId}"
+            th:text="${c.channelName}"
+            th:selected="${fChannel == c.channelId.toString()}"
+          ></option>
+        </select>
+      </label>
+      <label
+        >狀態
+        <select name="status">
+          <option value="">全部</option>
+          <option value="COMPLETED" th:selected="${fStatus == 'COMPLETED'}">
+            COMPLETED
+          </option>
+          <option value="CANCELLED" th:selected="${fStatus == 'CANCELLED'}">
+            CANCELLED
+          </option>
+        </select>
+      </label>
+      <label
+        >起始日 <input type="date" name="fromDate" th:value="${fFrom}"
+      /></label>
+      <label
+        >結束日 <input type="date" name="toDate" th:value="${fTo}"
+      /></label>
+      <button type="submit">查詢</button>
+      <a th:href="@{/orders}">清除條件</a>
+    </form>
+
+    <p th:if="${#lists.isEmpty(orders)}">沒有符合條件的訂單。</p>
     <div class="table-wrap" th:unless="${#lists.isEmpty(orders)}">
       <table>
         <thead>
@@ -37,6 +97,7 @@
             <th>訂單號碼</th>
             <th>客戶 ID</th>
             <th>通路 ID</th>
+            <th>出貨地點 ID</th>
             <th>下單時間</th>
             <th>訂單狀態</th>
             <th>付款狀態</th>
@@ -53,6 +114,7 @@
             <td th:text="${x.orderNumber}"></td>
             <td th:text="${x.customerId}"></td>
             <td th:text="${x.channelId}"></td>
+            <td th:text="${x.fulfillmentLocationId}"></td>
             <td
               th:text="${#temporals.format(x.orderDate, 'yyyy-MM-dd HH:mm')}"
             ></td>
@@ -66,6 +128,23 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- 分頁 -->
+    <div class="pager">
+      <a
+        th:if="${page.hasPrevious()}"
+        th:href="@{/orders(page=${page.number - 1}, locationId=${fLocation}, channelId=${fChannel}, status=${fStatus}, fromDate=${fFrom}, toDate=${fTo})}"
+        >上一頁</a
+      >
+      <span
+        th:text="|共 ${page.totalElements} 筆，第 ${page.number + 1} / ${page.totalPages} 頁|"
+      ></span>
+      <a
+        th:if="${page.hasNext()}"
+        th:href="@{/orders(page=${page.number + 1}, locationId=${fLocation}, channelId=${fChannel}, status=${fStatus}, fromDate=${fFrom}, toDate=${fTo})}"
+        >下一頁</a
+      >
     </div>
   </body>
 </html>

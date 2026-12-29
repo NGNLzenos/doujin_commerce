@@ -21,14 +21,50 @@
         padding: 6px 12px;
         white-space: nowrap;
       }
+      .filters,
+      .pager {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 16px 0;
+      }
     </style>
   </head>
-  <body>
+  <body
+    th:with="fLocation=${param.locationId != null ? param.locationId[0] : ''},
+             fKeyword=${param.keyword != null ? param.keyword[0] : ''}"
+  >
     <h1>庫存列表</h1>
     <nav th:replace="~{fragments/nav :: nav}"></nav>
-    <p th:if="${#lists.isEmpty(inventories)}">
-      目前沒有資料，可以先用 Postman 新增一筆。
-    </p>
+
+    <!-- 篩選表單 -->
+    <form class="filters" th:action="@{/inventories}" method="get">
+      <label
+        >倉庫／地點
+        <select name="locationId">
+          <option value="">全部</option>
+          <option
+            th:each="l : ${locations}"
+            th:value="${l.locationId}"
+            th:text="${l.locationName}"
+            th:selected="${fLocation == l.locationId.toString()}"
+          ></option>
+        </select>
+      </label>
+      <label
+        >SKU 關鍵字
+        <input
+          type="text"
+          name="keyword"
+          th:value="${fKeyword}"
+          placeholder="例如 BOOK"
+        />
+      </label>
+      <button type="submit">查詢</button>
+      <a th:href="@{/inventories}">清除條件</a>
+    </form>
+
+    <p th:if="${#lists.isEmpty(inventories)}">沒有符合條件的庫存。</p>
     <div class="table-wrap" th:unless="${#lists.isEmpty(inventories)}">
       <table>
         <thead>
@@ -54,6 +90,23 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- 分頁 -->
+    <div class="pager">
+      <a
+        th:if="${page.hasPrevious()}"
+        th:href="@{/inventories(page=${page.number - 1}, locationId=${fLocation}, keyword=${fKeyword})}"
+        >上一頁</a
+      >
+      <span
+        th:text="|共 ${page.totalElements} 筆，第 ${page.number + 1} / ${page.totalPages} 頁|"
+      ></span>
+      <a
+        th:if="${page.hasNext()}"
+        th:href="@{/inventories(page=${page.number + 1}, locationId=${fLocation}, keyword=${fKeyword})}"
+        >下一頁</a
+      >
     </div>
   </body>
 </html>

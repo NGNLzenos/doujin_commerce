@@ -1,10 +1,15 @@
 package com.zenos.doujin_commerce.repository;
 
 import com.zenos.doujin_commerce.entity.SalesOrder;
+import org.springframework.data.domain.Page;                
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface SalesOrderRepository extends JpaRepository<SalesOrder, Long> {
@@ -27,4 +32,19 @@ public interface SalesOrderRepository extends JpaRepository<SalesOrder, Long> {
         GROUP BY o.channelId, o.currency
     """)
     List<ChannelRevenue> findChannelRevenue();
+
+    @Query("""
+        SELECT o FROM SalesOrder o
+        WHERE (:locationId IS NULL OR o.fulfillmentLocationId = :locationId)
+          AND (:channelId IS NULL OR o.channelId = :channelId)
+          AND (:status IS NULL OR o.orderStatus = :status)
+          AND (:fromDate IS NULL OR o.orderDate >= :fromDate)
+          AND (:toDate IS NULL OR o.orderDate < :toDate)
+    """)
+    Page<SalesOrder> search(@Param("locationId") Long locationId,
+                            @Param("channelId") Long channelId,
+                            @Param("status") String status,
+                            @Param("fromDate") LocalDateTime fromDate,
+                            @Param("toDate") LocalDateTime toDate,
+                            Pageable pageable);
 }

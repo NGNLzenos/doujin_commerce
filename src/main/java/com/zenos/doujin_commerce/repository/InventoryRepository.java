@@ -2,6 +2,8 @@ package com.zenos.doujin_commerce.repository;
 
 import com.zenos.doujin_commerce.entity.Inventory;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;                
+import org.springframework.data.domain.Pageable;            
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -37,4 +39,15 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
         ORDER BY (i.quantity - i.reservedQuantity)
     """)
     List<LowStock> findLowStock(@Param("threshold") int threshold);
+
+    @Query("""
+        SELECT i FROM Inventory i
+        WHERE (:locationId IS NULL OR i.locationId = :locationId)
+          AND (:keyword IS NULL OR i.variantId IN (
+                SELECT v.variantId FROM ProductVariant v
+                WHERE v.sku LIKE CONCAT('%', :keyword, '%')))
+    """)
+    Page<Inventory> search(@Param("locationId") Long locationId,
+                           @Param("keyword") String keyword,
+                           Pageable pageable);
 }
