@@ -702,3 +702,4 @@ UNLOCK TABLES;
 -- Dump completed on 2026-10-05 16:53:18
 UPDATE admins SET password_hash='$2y$10$wvSAtEPmB/v08nGtoYXxDuJXS2VGOVDzbsBwgqULuLs7NDasD5LsW' WHERE username='owner';
 UPDATE admins SET password_hash='$2y$10$wvSAtEPmB/v08nGtoYXxDuJXS2VGOVDzbsBwgqULuLs7NDasD5LsW' WHERE username='event_staff';
+UPDATE sales_channels SET platform_fee_rate = 5.00 WHERE channel_id = 5;
