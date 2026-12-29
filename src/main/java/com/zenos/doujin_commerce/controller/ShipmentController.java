@@ -1,9 +1,10 @@
 package com.zenos.doujin_commerce.controller;
 
 import org.springframework.security.access.prepost.PreAuthorize;
-import com.zenos.doujin_commerce.dto.ShipmentRequest;
+import com.zenos.doujin_commerce.dto.CreateShipmentRequest;
 import com.zenos.doujin_commerce.dto.ShipmentResponse;
 import jakarta.validation.Valid;
+import com.zenos.doujin_commerce.service.ShipmentFlowService;
 import com.zenos.doujin_commerce.service.ShipmentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -15,9 +16,11 @@ import java.util.List;
 public class ShipmentController {
 
     private final ShipmentService service;
+    private final ShipmentFlowService flowService;
 
-    public ShipmentController(ShipmentService service) {
+    public ShipmentController(ShipmentService service, ShipmentFlowService flowService) {
         this.service = service;
+        this.flowService = flowService;
     }
 
     @PreAuthorize("hasAuthority('SHIPMENT_VIEW')")
@@ -37,21 +40,19 @@ public class ShipmentController {
     @PreAuthorize("hasAuthority('SHIPMENT_EDIT')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ShipmentResponse create(@Valid @RequestBody ShipmentRequest request) {
-        return ShipmentResponse.from(service.create(request.toEntity()));
+    public ShipmentResponse create(@Valid @RequestBody CreateShipmentRequest request) {
+        return ShipmentResponse.from(flowService.create(request));
     }
 
     @PreAuthorize("hasAuthority('SHIPMENT_EDIT')")
-    @PutMapping("/{id}")
-    public ShipmentResponse update(@PathVariable("id") Long id,
-                                   @Valid @RequestBody ShipmentRequest request) {
-        return ShipmentResponse.from(service.update(id, request.toEntity()));
+    @PostMapping("/{id}/ship")
+    public ShipmentResponse ship(@PathVariable("id") Long id) {
+        return ShipmentResponse.from(flowService.ship(id));
     }
 
     @PreAuthorize("hasAuthority('SHIPMENT_EDIT')")
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable("id") Long id) {
-        service.delete(id);
+    @PostMapping("/{id}/receive")
+    public ShipmentResponse receive(@PathVariable("id") Long id) {
+        return ShipmentResponse.from(flowService.receive(id));
     }
 }

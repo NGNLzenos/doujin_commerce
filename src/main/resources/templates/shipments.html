@@ -51,7 +51,12 @@
         <tbody>
           <tr th:each="x : ${shipments}">
             <td th:text="${x.shipmentId}"></td>
-            <td th:text="${x.shipmentNumber}"></td>
+            <td>
+              <a
+                th:href="@{/shipments/{id}(id=${x.shipmentId})}"
+                th:text="${x.shipmentNumber}"
+              ></a>
+            </td>
             <td th:text="${x.originLocationId}"></td>
             <td th:text="${x.destinationLocationId}"></td>
             <td th:text="${x.carrierName}"></td>
