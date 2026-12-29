@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>營運儀表板</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+      .cards {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .card {
+        border: 1px solid #888;
+        padding: 12px 20px;
+      }
+      .card strong {
+        display: block;
+        font-size: 22px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #888;
+        padding: 6px 12px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>營運儀表板</h1>
+    <nav th:replace="~{fragments/nav :: nav}"></nav>
+
+    <!-- 區塊一：營運數字 -->
+    <section th:if="${summary != null}">
+      <h2>營運總覽（台幣）</h2>
+      <p>估算值：日幣以 5:1 換算，未計運費、關稅、攤位費。</p>
+
+      <div class="cards">
+        <div class="card">
+          總營收
+          <strong
+            th:text="${#numbers.formatDecimal(summary.totalRevenue(), 1, 'COMMA', 2, 'POINT')}"
+          ></strong>
+        </div>
+        <div class="card">
+          平台手續費
+          <strong
+            th:text="${#numbers.formatDecimal(summary.totalFee(), 1, 'COMMA', 2, 'POINT')}"
+          ></strong>
+        </div>
+        <div class="card">
+          製造成本
+          <strong
+            th:text="${#numbers.formatDecimal(summary.totalCost(), 1, 'COMMA', 2, 'POINT')}"
+          ></strong>
+        </div>
+        <div class="card">
+          估算毛利
+          <strong
+            th:text="${#numbers.formatDecimal(summary.totalProfit(), 1, 'COMMA', 2, 'POINT')}"
+          ></strong>
+        </div>
+      </div>
+
+      <h2>各通路統計</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>通路</th>
+              <th>訂單數</th>
+              <th>營收</th>
+              <th>手續費</th>
+              <th>成本</th>
+              <th>毛利</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${summary.channels()}">
+              <td th:text="${c.channelName()}"></td>
+              <td th:text="${c.orderCount()}"></td>
+              <td
+                th:text="${#numbers.formatDecimal(c.revenue(), 1, 'COMMA', 2, 'POINT')}"
+              ></td>
+              <td
+                th:text="${#numbers.formatDecimal(c.fee(), 1, 'COMMA', 2, 'POINT')}"
+              ></td>
+              <td
+                th:text="${#numbers.formatDecimal(c.cost(), 1, 'COMMA', 2, 'POINT')}"
+              ></td>
+              <td
+                th:text="${#numbers.formatDecimal(c.profit(), 1, 'COMMA', 2, 'POINT')}"
+              ></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 區塊二：低庫存 -->
+    <section th:if="${lowStock != null}">
+      <h2>低庫存預警（可用量低於 20）</h2>
+      <p th:if="${#lists.isEmpty(lowStock)}">目前沒有低庫存商品。</p>
+      <div class="table-wrap" th:unless="${#lists.isEmpty(lowStock)}">
+        <table>
+          <thead>
+            <tr>
+              <th>倉庫</th>
+              <th>SKU</th>
+              <th>規格</th>
+              <th>可用量</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="s : ${lowStock}">
+              <td th:text="${s.locationName}"></td>
+              <td th:text="${s.sku}"></td>
+              <td th:text="${s.variantName}"></td>
+              <td th:text="${s.available}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </body>
+</html>

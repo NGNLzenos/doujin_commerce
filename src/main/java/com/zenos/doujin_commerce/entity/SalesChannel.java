@@ -3,6 +3,7 @@ package com.zenos.doujin_commerce.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.math.BigDecimal;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -29,6 +30,9 @@ public class SalesChannel {
 
     @Column(name = "location_id")
     private Long locationId;
+
+    @Column(name = "platform_fee_rate", precision = 5, scale = 2)
+    private BigDecimal platformFeeRate;
 
     @Column(name = "status", nullable = false, length = 20)
     private String status;

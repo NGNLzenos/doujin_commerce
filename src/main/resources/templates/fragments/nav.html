@@ -2,6 +2,9 @@
 <html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
   <body>
     <nav th:fragment="nav">
+      <a th:if="${perms.contains('REPORT_VIEW')}" th:href="@{/dashboard}"
+        >儀表板</a
+      >
       <a th:if="${perms.contains('PRODUCT_VIEW')}" th:href="@{/products}"
         >商品</a
       >

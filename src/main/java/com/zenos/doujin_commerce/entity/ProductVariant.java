@@ -25,6 +25,9 @@ public class ProductVariant {
     @Column(name = "variant_name", nullable = false, length = 100)
     private String variantName;
 
+    @Column(name = "manufacturing_cost", precision = 10, scale = 2)
+    private BigDecimal manufacturingCost;
+
     @Column(name = "default_price", precision = 10, scale = 2)
     private BigDecimal defaultPrice;
 
