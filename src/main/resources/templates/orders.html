@@ -71,10 +71,10 @@
         <select name="status">
           <option value="">全部</option>
           <option value="COMPLETED" th:selected="${fStatus == 'COMPLETED'}">
-            COMPLETED
+            已完成
           </option>
           <option value="CANCELLED" th:selected="${fStatus == 'CANCELLED'}">
-            CANCELLED
+            已取消
           </option>
         </select>
       </label>
@@ -93,38 +93,32 @@
       <table>
         <thead>
           <tr>
-            <th>編號</th>
             <th>訂單號碼</th>
-            <th>客戶 ID</th>
-            <th>通路 ID</th>
-            <th>出貨地點 ID</th>
             <th>下單時間</th>
+            <th>通路</th>
+            <th>出貨地點</th>
             <th>訂單狀態</th>
             <th>付款狀態</th>
-            <th>小計</th>
-            <th>折扣</th>
-            <th>運費</th>
             <th>總額</th>
-            <th>幣別</th>
           </tr>
         </thead>
         <tbody>
           <tr th:each="x : ${orders}">
-            <td th:text="${x.orderId}"></td>
             <td th:text="${x.orderNumber}"></td>
-            <td th:text="${x.customerId}"></td>
-            <td th:text="${x.channelId}"></td>
-            <td th:text="${x.fulfillmentLocationId}"></td>
             <td
               th:text="${#temporals.format(x.orderDate, 'yyyy-MM-dd HH:mm')}"
             ></td>
-            <td th:text="${x.orderStatus}"></td>
-            <td th:text="${x.paymentStatus}"></td>
-            <td th:text="${x.subtotal}"></td>
-            <td th:text="${x.discountAmount}"></td>
-            <td th:text="${x.shippingFee}"></td>
-            <td th:text="${x.totalAmount}"></td>
-            <td th:text="${x.currency}"></td>
+            <td th:text="${channelMap.get(x.channelId)}"></td>
+            <td th:text="${locationMap.get(x.fulfillmentLocationId)}"></td>
+            <td
+              th:text="${x.orderStatus == 'COMPLETED' ? '已完成' : (x.orderStatus == 'CANCELLED' ? '已取消' : x.orderStatus)}"
+            ></td>
+            <td
+              th:text="${x.paymentStatus == 'PAID' ? '已付款' : x.paymentStatus}"
+            ></td>
+            <td
+              th:text="|${x.currency} ${#numbers.formatDecimal(x.totalAmount, 1, 'COMMA', 2, 'POINT')}|"
+            ></td>
           </tr>
         </tbody>
       </table>

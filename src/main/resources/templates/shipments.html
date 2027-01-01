@@ -35,8 +35,8 @@
           <tr>
             <th>編號</th>
             <th>物流單號</th>
-            <th>起點 ID</th>
-            <th>終點 ID</th>
+            <th>起點</th>
+            <th>終點</th>
             <th>物流公司</th>
             <th>追蹤碼</th>
             <th>狀態</th>
@@ -57,11 +57,13 @@
                 th:text="${x.shipmentNumber}"
               ></a>
             </td>
-            <td th:text="${x.originLocationId}"></td>
-            <td th:text="${x.destinationLocationId}"></td>
+            <td th:text="${locationMap.get(x.originLocationId)}"></td>
+            <td th:text="${locationMap.get(x.destinationLocationId)}"></td>
             <td th:text="${x.carrierName}"></td>
             <td th:text="${x.trackingNumber}"></td>
-            <td th:text="${x.status}"></td>
+            <td
+              th:text="${x.status == 'PENDING' ? '待出貨' : (x.status == 'IN_TRANSIT' ? '運送中' : (x.status == 'DELIVERED' ? '已簽收' : x.status))}"
+            ></td>
             <td th:text="${x.shippingCost}"></td>
             <td th:text="${x.customsDuty}"></td>
             <td th:text="${x.otherFee}"></td>

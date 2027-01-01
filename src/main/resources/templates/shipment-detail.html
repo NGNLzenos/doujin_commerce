@@ -42,7 +42,15 @@
     <p
       th:text="|路線：${locationMap.get(shipment.originLocationId)} → ${locationMap.get(shipment.destinationLocationId)}|"
     ></p>
-    <p th:text="|狀態：${shipment.status}|"></p>
+    <p
+      th:text="|狀態：${shipment.status == 'PENDING' ? '待出貨' : (shipment.status == 'IN_TRANSIT' ? '運送中' : (shipment.status == 'DELIVERED' ? '已簽收' : shipment.status))}|"
+    ></p>
+    <p th:classappend="${overdue} ? 'error'">
+      預計抵達：<span
+        th:text="${shipment.estimatedArrivalAt != null ? #temporals.format(shipment.estimatedArrivalAt, 'yyyy-MM-dd HH:mm') : '未填'}"
+      ></span>
+      <strong th:if="${overdue}">（已逾期，尚未簽收）</strong>
+    </p>
 
     <form
       th:if="${shipment.status == 'PENDING' and perms.contains('SHIPMENT_EDIT')}"

@@ -69,21 +69,21 @@
       <table>
         <thead>
           <tr>
-            <th>編號</th>
-            <th>商品規格 ID</th>
-            <th>地點 ID</th>
+            <th>SKU</th>
+            <th>地點</th>
             <th>庫存數量</th>
             <th>預留數量</th>
+            <th>可用量</th>
             <th>更新時間</th>
           </tr>
         </thead>
         <tbody>
           <tr th:each="x : ${inventories}">
-            <td th:text="${x.inventoryId}"></td>
-            <td th:text="${x.variantId}"></td>
-            <td th:text="${x.locationId}"></td>
+            <td th:text="${skuMap.get(x.variantId)}"></td>
+            <td th:text="${locationMap.get(x.locationId)}"></td>
             <td th:text="${x.quantity}"></td>
             <td th:text="${x.reservedQuantity}"></td>
+            <td th:text="${x.quantity - x.reservedQuantity}"></td>
             <td
               th:text="${#temporals.format(x.updatedAt, 'yyyy-MM-dd HH:mm')}"
             ></td>

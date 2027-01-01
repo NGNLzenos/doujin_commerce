@@ -1,6 +1,7 @@
 package com.zenos.doujin_commerce.controller;
 
 import com.zenos.doujin_commerce.entity.Location;
+import com.zenos.doujin_commerce.entity.Shipment;
 import com.zenos.doujin_commerce.entity.ProductVariant;
 import com.zenos.doujin_commerce.repository.LocationRepository;
 import com.zenos.doujin_commerce.repository.ProductVariantRepository;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.stream.Collectors;
 
 @Controller
@@ -46,7 +49,14 @@ public class ShipmentPageController {
     @PreAuthorize("hasAuthority('SHIPMENT_VIEW')")
     @GetMapping("/shipments/{id}")
     public String detail(@PathVariable("id") Long id, Model model) {
-        model.addAttribute("shipment", shipmentService.findById(id));
+        Shipment shipment = shipmentService.findById(id);
+        model.addAttribute("shipment", shipment);
+
+        // 逾期：還沒簽收、有填預計抵達、而且時間已過
+        boolean overdue = !"DELIVERED".equals(shipment.getStatus())
+                && shipment.getEstimatedArrivalAt() != null
+                && shipment.getEstimatedArrivalAt().isBefore(LocalDateTime.now(ZoneId.of("Asia/Taipei")));
+        model.addAttribute("overdue", overdue);
         model.addAttribute("items", itemRepository.findByShipmentId(id));
         model.addAttribute("events",
                 trackingRepository.findByShipmentIdOrderByEventTimeAscTrackingEventIdAsc(id));
