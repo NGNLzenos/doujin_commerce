@@ -1,30 +1,58 @@
 <!doctype html>
 <html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
   <body>
-    <nav th:fragment="nav">
-      <a th:if="${perms.contains('REPORT_VIEW')}" th:href="@{/dashboard}"
+    <nav
+      th:fragment="nav"
+      class="d-flex flex-row flex-md-column flex-wrap gap-2 p-3 bg-dark"
+      style="min-width: 200px"
+    >
+      <span class="navbar-brand text-white fw-bold mb-md-3"
+        >Doujin Commerce</span
+      >
+      <a
+        class="btn btn-dark text-start"
+        th:if="${perms.contains('REPORT_VIEW')}"
+        th:href="@{/dashboard}"
         >儀表板</a
       >
-      <a th:if="${perms.contains('PRODUCT_VIEW')}" th:href="@{/products}"
+      <a
+        class="btn btn-dark text-start"
+        th:if="${perms.contains('PRODUCT_VIEW')}"
+        th:href="@{/products}"
         >商品</a
       >
-      <a th:if="${perms.contains('INVENTORY_VIEW')}" th:href="@{/inventories}"
+      <a
+        class="btn btn-dark text-start"
+        th:if="${perms.contains('INVENTORY_VIEW')}"
+        th:href="@{/inventories}"
         >庫存</a
       >
-      <a th:if="${perms.contains('INVENTORY_VIEW')}" th:href="@{/transactions}"
+      <a
+        class="btn btn-dark text-start"
+        th:if="${perms.contains('INVENTORY_VIEW')}"
+        th:href="@{/transactions}"
         >流水帳</a
       >
-      <!-- 新增 -->
-      <a th:if="${perms.contains('ORDER_VIEW')}" th:href="@{/orders}">訂單</a>
-      <a th:if="${perms.contains('ORDER_CREATE')}" th:href="@{/orders/new}"
+      <a
+        class="btn btn-dark text-start"
+        th:if="${perms.contains('ORDER_VIEW')}"
+        th:href="@{/orders}"
+        >訂單</a
+      >
+      <a
+        class="btn btn-dark text-start"
+        th:if="${perms.contains('ORDER_CREATE')}"
+        th:href="@{/orders/new}"
         >下單</a
       >
-      <!-- 新增 -->
-      <a th:if="${perms.contains('SHIPMENT_VIEW')}" th:href="@{/shipments}"
+      <a
+        class="btn btn-dark text-start"
+        th:if="${perms.contains('SHIPMENT_VIEW')}"
+        th:href="@{/shipments}"
         >物流</a
       >
-      <form th:action="@{/logout}" method="post" style="display: inline">
-        <button type="submit">登出</button>
+      <form class="mt-md-auto" th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-outline-light w-100">登出</button>
       </form>
     </nav>
   </body>

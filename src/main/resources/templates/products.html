@@ -1,30 +1,37 @@
 <!doctype html>
 <html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <title>商品列表</title>
-  </head>
-  <body>
-    <div th:replace="~{fragments/nav :: nav}"></div>
-    <h1>商品列表</h1>
-
-    <table border="1">
-      <thead>
-        <tr>
-          <th>編號</th>
-          <th>商品名稱</th>
-          <th>狀態</th>
-          <th>發售日</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr th:each="product : ${products}">
-          <td th:text="${product.productId}"></td>
-          <td th:text="${product.productName}"></td>
-          <td th:text="${product.status}"></td>
-          <td th:text="${product.releaseDate}"></td>
-        </tr>
-      </tbody>
-    </table>
+  <head th:replace="~{fragments/head :: head('商品列表')}"></head>
+  <body class="d-md-flex min-vh-100 bg-light">
+    <nav th:replace="~{fragments/nav :: nav}"></nav>
+    <main class="flex-grow-1 p-4">
+      <h1 class="h3 mb-4">商品列表</h1>
+      <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>編號</th>
+                <th>商品名稱</th>
+                <th>狀態</th>
+                <th>發售日</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="product : ${products}">
+                <td th:text="${product.productId}"></td>
+                <td th:text="${product.productName}"></td>
+                <td>
+                  <span
+                    class="badge text-bg-success"
+                    th:text="${product.status == 'ACTIVE' ? '販售中' : product.status}"
+                  ></span>
+                </td>
+                <td th:text="${product.releaseDate}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
   </body>
 </html>

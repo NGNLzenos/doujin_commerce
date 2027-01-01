@@ -1,100 +1,90 @@
 <!doctype html>
 <html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>物流明細</title>
-    <style>
-      body {
-        font-family: sans-serif;
-        margin: 24px;
-      }
-      table {
-        border-collapse: collapse;
-      }
-      th,
-      td {
-        border: 1px solid #888;
-        padding: 6px 12px;
-      }
-      .success {
-        color: green;
-      }
-      .error {
-        color: #c00;
-      }
-      .timeline {
-        border-left: 3px solid #888;
-        padding-left: 24px;
-      }
-      .timeline li {
-        margin-bottom: 12px;
-      }
-    </style>
-  </head>
-  <body>
-    <h1 th:text="|物流單 ${shipment.shipmentNumber}|"></h1>
+  <head th:replace="~{fragments/head :: head('物流明細')}"></head>
+  <body class="d-md-flex min-vh-100 bg-light">
     <nav th:replace="~{fragments/nav :: nav}"></nav>
+    <main class="flex-grow-1 p-4" style="min-width: 0">
+      <h1 class="h3 mb-4" th:text="|物流單 ${shipment.shipmentNumber}|"></h1>
 
-    <p class="success" th:if="${success}" th:text="${success}"></p>
-    <p class="error" th:if="${error}" th:text="${error}"></p>
+      <div
+        class="alert alert-success"
+        th:if="${success}"
+        th:text="${success}"
+      ></div>
+      <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
 
-    <p
-      th:text="|路線：${locationMap.get(shipment.originLocationId)} → ${locationMap.get(shipment.destinationLocationId)}|"
-    ></p>
-    <p
-      th:text="|狀態：${shipment.status == 'PENDING' ? '待出貨' : (shipment.status == 'IN_TRANSIT' ? '運送中' : (shipment.status == 'DELIVERED' ? '已簽收' : shipment.status))}|"
-    ></p>
-    <p th:classappend="${overdue} ? 'error'">
-      預計抵達：<span
-        th:text="${shipment.estimatedArrivalAt != null ? #temporals.format(shipment.estimatedArrivalAt, 'yyyy-MM-dd HH:mm') : '未填'}"
-      ></span>
-      <strong th:if="${overdue}">（已逾期，尚未簽收）</strong>
-    </p>
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <p
+            th:text="|路線：${locationMap.get(shipment.originLocationId)} → ${locationMap.get(shipment.destinationLocationId)}|"
+          ></p>
+          <p
+            th:text="|狀態：${shipment.status == 'PENDING' ? '待出貨' : (shipment.status == 'IN_TRANSIT' ? '運送中' : (shipment.status == 'DELIVERED' ? '已簽收' : shipment.status))}|"
+          ></p>
+          <p th:classappend="${overdue} ? 'text-danger'">
+            預計抵達：<span
+              th:text="${shipment.estimatedArrivalAt != null ? #temporals.format(shipment.estimatedArrivalAt, 'yyyy-MM-dd HH:mm') : '未填'}"
+            ></span>
+            <strong th:if="${overdue}">（已逾期，尚未簽收）</strong>
+          </p>
 
-    <form
-      th:if="${shipment.status == 'PENDING' and perms.contains('SHIPMENT_EDIT')}"
-      th:action="@{/shipments/{id}/ship(id=${shipment.shipmentId})}"
-      method="post"
-    >
-      <button type="submit">確認出貨</button>
-    </form>
-    <form
-      th:if="${shipment.status == 'IN_TRANSIT' and perms.contains('SHIPMENT_EDIT')}"
-      th:action="@{/shipments/{id}/receive(id=${shipment.shipmentId})}"
-      method="post"
-    >
-      <button type="submit">確認簽收抵達</button>
-    </form>
+          <form
+            th:if="${shipment.status == 'PENDING' and perms.contains('SHIPMENT_EDIT')}"
+            th:action="@{/shipments/{id}/ship(id=${shipment.shipmentId})}"
+            method="post"
+          >
+            <button type="submit" class="btn btn-primary">確認出貨</button>
+          </form>
+          <form
+            th:if="${shipment.status == 'IN_TRANSIT' and perms.contains('SHIPMENT_EDIT')}"
+            th:action="@{/shipments/{id}/receive(id=${shipment.shipmentId})}"
+            method="post"
+          >
+            <button type="submit" class="btn btn-success">確認簽收抵達</button>
+          </form>
+        </div>
+      </div>
 
-    <h2>批次明細</h2>
-    <p th:if="${#lists.isEmpty(items)}">沒有商品明細。</p>
-    <table th:unless="${#lists.isEmpty(items)}">
-      <thead>
-        <tr>
-          <th>SKU</th>
-          <th>數量</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr th:each="i : ${items}">
-          <td th:text="${skuMap.get(i.variantId)}"></td>
-          <td th:text="${i.quantity}"></td>
-        </tr>
-      </tbody>
-    </table>
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h2 class="h5">批次明細</h2>
+          <p th:if="${#lists.isEmpty(items)}">沒有商品明細。</p>
+          <table class="table mb-0" th:unless="${#lists.isEmpty(items)}">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th class="text-end">數量</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="i : ${items}">
+                <td th:text="${skuMap.get(i.variantId)}"></td>
+                <td class="text-end" th:text="${i.quantity}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-    <h2>追蹤時間軸</h2>
-    <p th:if="${#lists.isEmpty(events)}">尚無追蹤紀錄。</p>
-    <ul class="timeline" th:unless="${#lists.isEmpty(events)}">
-      <li th:each="e : ${events}">
-        <strong
-          th:text="${#temporals.format(e.eventTime, 'yyyy-MM-dd HH:mm')}"
-        ></strong>
-        <span
-          th:text="|${e.status}｜${e.locationDescription}｜${e.description}|"
-        ></span>
-      </li>
-    </ul>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h5">追蹤時間軸</h2>
+          <p th:if="${#lists.isEmpty(events)}">尚無追蹤紀錄。</p>
+          <ul
+            class="list-group list-group-flush"
+            th:unless="${#lists.isEmpty(events)}"
+          >
+            <li class="list-group-item" th:each="e : ${events}">
+              <strong
+                th:text="${#temporals.format(e.eventTime, 'yyyy-MM-dd HH:mm')}"
+              ></strong>
+              <span
+                th:text="|${e.status}｜${e.locationDescription}｜${e.description}|"
+              ></span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </main>
   </body>
 </html>

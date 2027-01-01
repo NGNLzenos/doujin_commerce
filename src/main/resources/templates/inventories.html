@@ -1,112 +1,103 @@
 <!doctype html>
 <html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>庫存列表</title>
-    <style>
-      body {
-        font-family: sans-serif;
-        margin: 24px;
-      }
-      .table-wrap {
-        overflow-x: auto;
-      }
-      table {
-        border-collapse: collapse;
-      }
-      th,
-      td {
-        border: 1px solid #888;
-        padding: 6px 12px;
-        white-space: nowrap;
-      }
-      .filters,
-      .pager {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin: 16px 0;
-      }
-    </style>
-  </head>
+  <head th:replace="~{fragments/head :: head('庫存列表')}"></head>
   <body
+    class="d-md-flex min-vh-100 bg-light"
     th:with="fLocation=${param.locationId != null ? param.locationId[0] : ''},
              fKeyword=${param.keyword != null ? param.keyword[0] : ''}"
   >
-    <h1>庫存列表</h1>
     <nav th:replace="~{fragments/nav :: nav}"></nav>
+    <main class="flex-grow-1 p-4">
+      <h1 class="h3 mb-4">庫存列表</h1>
 
-    <!-- 篩選表單 -->
-    <form class="filters" th:action="@{/inventories}" method="get">
-      <label
-        >倉庫／地點
-        <select name="locationId">
-          <option value="">全部</option>
-          <option
-            th:each="l : ${locations}"
-            th:value="${l.locationId}"
-            th:text="${l.locationName}"
-            th:selected="${fLocation == l.locationId.toString()}"
-          ></option>
-        </select>
-      </label>
-      <label
-        >SKU 關鍵字
-        <input
-          type="text"
-          name="keyword"
-          th:value="${fKeyword}"
-          placeholder="例如 BOOK"
-        />
-      </label>
-      <button type="submit">查詢</button>
-      <a th:href="@{/inventories}">清除條件</a>
-    </form>
-
-    <p th:if="${#lists.isEmpty(inventories)}">沒有符合條件的庫存。</p>
-    <div class="table-wrap" th:unless="${#lists.isEmpty(inventories)}">
-      <table>
-        <thead>
-          <tr>
-            <th>SKU</th>
-            <th>地點</th>
-            <th>庫存數量</th>
-            <th>預留數量</th>
-            <th>可用量</th>
-            <th>更新時間</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:each="x : ${inventories}">
-            <td th:text="${skuMap.get(x.variantId)}"></td>
-            <td th:text="${locationMap.get(x.locationId)}"></td>
-            <td th:text="${x.quantity}"></td>
-            <td th:text="${x.reservedQuantity}"></td>
-            <td th:text="${x.quantity - x.reservedQuantity}"></td>
-            <td
-              th:text="${#temporals.format(x.updatedAt, 'yyyy-MM-dd HH:mm')}"
-            ></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- 分頁 -->
-    <div class="pager">
-      <a
-        th:if="${page.hasPrevious()}"
-        th:href="@{/inventories(page=${page.number - 1}, locationId=${fLocation}, keyword=${fKeyword})}"
-        >上一頁</a
+      <form
+        class="row g-2 align-items-end mb-3"
+        th:action="@{/inventories}"
+        method="get"
       >
-      <span
-        th:text="|共 ${page.totalElements} 筆，第 ${page.number + 1} / ${page.totalPages} 頁|"
-      ></span>
-      <a
-        th:if="${page.hasNext()}"
-        th:href="@{/inventories(page=${page.number + 1}, locationId=${fLocation}, keyword=${fKeyword})}"
-        >下一頁</a
-      >
-    </div>
+        <div class="col-md-3">
+          <label class="form-label">倉庫／地點</label>
+          <select class="form-select" name="locationId">
+            <option value="">全部</option>
+            <option
+              th:each="l : ${locations}"
+              th:value="${l.locationId}"
+              th:text="${l.locationName}"
+              th:selected="${fLocation == l.locationId.toString()}"
+            ></option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">SKU 關鍵字</label>
+          <input
+            class="form-control"
+            type="text"
+            name="keyword"
+            th:value="${fKeyword}"
+            placeholder="例如 BOOK"
+          />
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary">查詢</button>
+          <a class="btn btn-outline-secondary" th:href="@{/inventories}"
+            >清除條件</a
+          >
+        </div>
+      </form>
+
+      <div class="alert alert-secondary" th:if="${#lists.isEmpty(inventories)}">
+        沒有符合條件的庫存。
+      </div>
+
+      <div class="card shadow-sm" th:unless="${#lists.isEmpty(inventories)}">
+        <div class="card-body table-responsive">
+          <table class="table table-hover align-middle text-nowrap mb-0">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>地點</th>
+                <th>庫存數量</th>
+                <th>預留數量</th>
+                <th>可用量</th>
+                <th>更新時間</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="x : ${inventories}">
+                <td th:text="${skuMap.get(x.variantId)}"></td>
+                <td th:text="${locationMap.get(x.locationId)}"></td>
+                <td th:text="${x.quantity}"></td>
+                <td th:text="${x.reservedQuantity}"></td>
+                <td
+                  class="fw-bold"
+                  th:text="${x.quantity - x.reservedQuantity}"
+                ></td>
+                <td
+                  th:text="${#temporals.format(x.updatedAt, 'yyyy-MM-dd HH:mm')}"
+                ></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3 mt-3">
+        <a
+          class="btn btn-sm btn-outline-primary"
+          th:if="${page.hasPrevious()}"
+          th:href="@{/inventories(page=${page.number - 1}, locationId=${fLocation}, keyword=${fKeyword})}"
+          >上一頁</a
+        >
+        <span
+          th:text="|共 ${page.totalElements} 筆，第 ${page.number + 1} / ${page.totalPages} 頁|"
+        ></span>
+        <a
+          class="btn btn-sm btn-outline-primary"
+          th:if="${page.hasNext()}"
+          th:href="@{/inventories(page=${page.number + 1}, locationId=${fLocation}, keyword=${fKeyword})}"
+          >下一頁</a
+        >
+      </div>
+    </main>
   </body>
 </html>
