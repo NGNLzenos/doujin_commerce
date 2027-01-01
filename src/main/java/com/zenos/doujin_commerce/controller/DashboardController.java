@@ -26,6 +26,7 @@ public class DashboardController {
         }      
         if (perms.contains("ORDER_VIEW")) {
             model.addAttribute("summary", dashboardService.getSummary());
+            model.addAttribute("salesMatrix", dashboardService.getSalesMatrix());
         }
         if (perms.contains("INVENTORY_VIEW")) {
             model.addAttribute("lowStock", dashboardService.getLowStock());
