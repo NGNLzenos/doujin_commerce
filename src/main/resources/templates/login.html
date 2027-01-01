@@ -1,54 +1,60 @@
 <!doctype html>
 <html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>管理員登入</title>
-    <style>
-      body {
-        font-family: sans-serif;
-        max-width: 320px;
-        margin: 80px auto;
-        padding: 0 16px;
-      }
-      label,
-      input,
-      button {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-      }
-      input {
-        margin: 4px 0 16px;
-        padding: 8px;
-      }
-      button {
-        padding: 8px;
-      }
-    </style>
-  </head>
-  <body>
-    <h1>管理員登入</h1>
-    <p th:if="${param.error}">帳號或密碼錯誤，或帳號無法使用。</p>
-    <p th:if="${param.logout}">你已登出。</p>
-    <form th:action="@{/login}" method="post">
-      <label for="username">帳號</label>
-      <input
-        id="username"
-        name="username"
-        type="text"
-        autocomplete="username"
-        required
+  <head th:replace="~{fragments/head :: head('管理員登入')}"></head>
+  <body
+    class="d-flex align-items-center justify-content-center min-vh-100 bg-light p-3"
+  >
+    <!-- 容器：把圖片和表單包在一起 -->
+    <div class="card shadow flex-row overflow-hidden">
+      <!-- 左側圖片：手機版隱藏 -->
+      <img
+        class="d-none d-md-block"
+        src="/images/login.jpg"
+        alt=""
+        style="height: 560px; width: auto"
       />
-      <label for="password">密碼</label>
-      <input
-        id="password"
-        name="password"
-        type="password"
-        autocomplete="current-password"
-        required
-      />
-      <button type="submit">登入</button>
-    </form>
+
+      <!-- 右側登入表單 -->
+      <div
+        class="card-body d-flex flex-column justify-content-center p-4"
+        style="width: 360px"
+      >
+        <h1 class="h3 mb-1">Doujin Commerce</h1>
+        <p class="text-secondary mb-4">管理員登入</p>
+
+        <div class="alert alert-danger" th:if="${param.error}">
+          帳號或密碼錯誤，或帳號無法使用。
+        </div>
+        <div class="alert alert-success" th:if="${param.logout}">
+          你已登出。
+        </div>
+
+        <form th:action="@{/login}" method="post">
+          <div class="mb-3">
+            <label class="form-label" for="username">帳號</label>
+            <input
+              class="form-control"
+              id="username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">密碼</label>
+            <input
+              class="form-control"
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary w-100">登入</button>
+        </form>
+      </div>
+    </div>
   </body>
 </html>

@@ -1,63 +1,54 @@
 <!doctype html>
 <html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>庫存異動流水帳</title>
-    <style>
-      body {
-        font-family: sans-serif;
-        margin: 24px;
-      }
-      .table-wrap {
-        overflow-x: auto;
-      }
-      table {
-        border-collapse: collapse;
-      }
-      th,
-      td {
-        border: 1px solid #888;
-        padding: 6px 12px;
-        white-space: nowrap;
-      }
-    </style>
-  </head>
-  <body>
-    <h1>庫存異動流水帳</h1>
+  <head th:replace="~{fragments/head :: head('庫存異動流水帳')}"></head>
+  <body class="d-md-flex min-vh-100 bg-light">
     <nav th:replace="~{fragments/nav :: nav}"></nav>
+    <main class="flex-grow-1 p-4" style="min-width: 0">
+      <h1 class="h3 mb-4">庫存異動流水帳</h1>
 
-    <p th:if="${#lists.isEmpty(transactions)}">目前沒有異動紀錄。</p>
+      <div
+        class="alert alert-secondary"
+        th:if="${#lists.isEmpty(transactions)}"
+      >
+        目前沒有異動紀錄。
+      </div>
 
-    <div class="table-wrap" th:unless="${#lists.isEmpty(transactions)}">
-      <table>
-        <thead>
-          <tr>
-            <th>編號</th>
-            <th>時間</th>
-            <th>SKU</th>
-            <th>倉庫</th>
-            <th>類型</th>
-            <th>數量變化</th>
-            <th>來源</th>
-            <th>備註</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:each="t : ${transactions}">
-            <td th:text="${t.transactionId}"></td>
-            <td
-              th:text="${#temporals.format(t.createdAt, 'yyyy-MM-dd HH:mm')}"
-            ></td>
-            <td th:text="${skuMap.get(t.variantId)}"></td>
-            <td th:text="${locationMap.get(t.locationId)}"></td>
-            <td th:text="${t.transactionType}"></td>
-            <td th:text="${t.quantityChange}"></td>
-            <td th:text="|${t.referenceType} #${t.referenceId}|"></td>
-            <td th:text="${t.note}"></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <div class="card shadow-sm" th:unless="${#lists.isEmpty(transactions)}">
+        <div class="card-body table-responsive">
+          <table class="table table-hover align-middle text-nowrap mb-0">
+            <thead>
+              <tr>
+                <th>編號</th>
+                <th>時間</th>
+                <th>SKU</th>
+                <th>倉庫</th>
+                <th>類型</th>
+                <th class="text-end">數量變化</th>
+                <th>來源</th>
+                <th>備註</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="t : ${transactions}">
+                <td th:text="${t.transactionId}"></td>
+                <td
+                  th:text="${#temporals.format(t.createdAt, 'yyyy-MM-dd HH:mm')}"
+                ></td>
+                <td th:text="${skuMap.get(t.variantId)}"></td>
+                <td th:text="${locationMap.get(t.locationId)}"></td>
+                <td th:text="${t.transactionType}"></td>
+                <td
+                  class="text-end fw-bold"
+                  th:classappend="${t.quantityChange < 0 ? 'text-danger' : 'text-success'}"
+                  th:text="${t.quantityChange}"
+                ></td>
+                <td th:text="|${t.referenceType} #${t.referenceId}|"></td>
+                <td th:text="${t.note}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
   </body>
 </html>
